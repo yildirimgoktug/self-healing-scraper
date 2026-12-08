@@ -27,7 +27,7 @@ _ENUMS: dict[ValueType, frozenset[str]] = {
 }
 
 # An 8-digit code, an optional check digit after a hyphen, not part of a longer number.
-_CPV = re.compile(r"(?<![\d.,])(\d{8})(?:\s?-\s?\d)?(?![\d])")
+_CPVT = re.compile(r"(?<![\w.,])(\d{8})(?:\s?-\s?\d)?(?!\w)")
 # The 45 divisions of CPV 2008: an 8-digit number outside them is not a CPV code (a date, a phone).
 _CPV_DIVISIONS = frozenset(
     "03 09 14 15 16 18 19 22 24 30 31 32 33 34 35 37 38 39 41 42 43 44 45 48 50 51 55 60 63 64 65 "
@@ -94,7 +94,7 @@ def _datetime(spec: ValueSpec, text: str, context: ParseContext) -> Result:
 def _cpv(spec: ValueSpec, text: str, context: ParseContext) -> Result:
     codes: list[str] = []
     skipped = False
-    for match in _CPV.finditer(text):
+    for match in _CPVT.finditer(text):
         code = match.group(1)
         if code[:2] not in _CPV_DIVISIONS:
             skipped = True
